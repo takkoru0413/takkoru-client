@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Takkoru Client</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --bg-color: #1a1a1a;
+            --panel-bg: #2d2d2d;
+            --text-color: #ffffff;
+            --accent-color: #45a049;
+            --danger-color: #f44336;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Header */
+        header {
+            width: 100%;
+            background-color: #222;
+            padding: 10px 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            width: 80%;
+            max-width: 500px;
+            margin-top: 20px;
+            background-color: #333;
+            border-radius: 25px;
+            padding: 5px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: none;
+            color: #aaa;
+            cursor: pointer;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
+        }
+
+        /* Main Container */
+        .container {
+            flex: 1;
+            width: 80%;
+            max-width: 600px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-content {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Controls */
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #ddd;
+        }
+
+        select,
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background-color: #3d3d3d;
+            border: 1px solid #555;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        /* Account Manager (Feather Style) */
+        #account-list {
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .account-card {
+            background-color: #2d2d2d;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .account-card:hover {
+            background-color: #3d3d3d;
+        }
+
+        .account-card.selected {
+            border-color: var(--primary-color);
+            background-color: #353535;
+        }
+
+        .account-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .account-head {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+        }
+
+        .account-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .account-status {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .account-delete {
+            background: #444;
+            color: #ff5555;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .account-delete:hover {
+            background: #555;
+        }
+
+        #add-account-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #add-account-btn:hover {
+            background-color: var(--accent-color);
+        }
+
+        /* Play Tab Special */
+        #launch-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(145deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+            transition: transform 0.1s, box-shadow 0.2s;
+            margin-top: auto;
+            margin-bottom: 20px;
+        }
+
+        #launch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        #launch-btn:active {
+            transform: translateY(1px);
+        }
+
+        #launch-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Logs */
+        #log-container {
+            background-color: #000;
+            border-radius: 8px;
+            padding: 10px;
+            height: 100px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            color: #0f0;
+            border: 1px solid #333;
+            transition: height 0.3s ease;
+            /* Smooth transition */
+            position: relative;
+            z-index: 10;
+        }
+
+        #log-container.expanded {
+            height: 60vh;
+            /* Occupy most of the window */
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.8);
+            z-index: 100;
+        }
+
+        .log-header {
+            position: relative;
+            z-index: 101;
+        }
+
+        #toggle-log-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        #toggle-log-btn:hover {
+            color: #fff;
+            border-color: #888;
+        }
+
+        /* Progress */
+        #progress-wrapper {
+            margin-top: 10px;
+            display: none;
+        }
+
+        progress {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        progress::-webkit-progress-bar {
+            background-color: #333;
+            border-radius: 4px;
+        }
+
+        progress::-webkit-progress-value {
+            background-color: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 8px;
+            margin-top: 10px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 2px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            background: #3d3d3d;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-group input {
+            transform: scale(1.2);
+            accent-color: var(--primary-color);
+        }
+
+        /* Skin Management UI */
+        .skin-add-section {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .skin-add-section input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background: #2a2a2a;
+            color: white;
+            font-size: 14px;
+        }
+
+        .skin-action-btn {
+            padding: 10px 15px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #3d3d3d;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .skin-action-btn:hover {
+            background: #4d4d4d;
+        }
+
+        .skin-action-btn.primary {
+            background: #c0392b;
+            border-color: #c0392b;
+        }
+
+        .skin-action-btn.primary:hover {
+            background: #e74c3c;
+        }
+
+        .skin-main {
+            display: flex;
+            gap: 15px;
+            height: calc(100vh - 250px);
+            min-height: 300px;
+        }
+
+        .skin-grid {
+            flex: 2;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            align-content: start;
+        }
+
+        .skin-card {
+            background: #2d2d2d;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .skin-card:hover {
+            background: #3d3d3d;
+        }
+
+        .skin-card.selected {
+            border-color: #c0392b;
+        }
+
+        .skin-card img {
+            width: 64px;
+            height: 64px;
+            image-rendering: pixelated;
+        }
+
+        .skin-card .skin-name {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .skin-card .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background: #c0392b;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            display: none;
+        }
+
+        .skin-card:hover .delete-btn {
+            display: block;
+        }
+
+        .skin-card-empty {
+            background: #2d2d2d;
+            border-radius: 8px;
+            padding: 20px 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px dashed #555;
+            color: #666;
+        }
+
+        .skin-card-empty:hover {
+            border-color: #888;
+            color: #aaa;
+        }
+
+        .skin-empty-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .skin-detail-panel {
+            flex: 1;
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .skin-detail-title {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .skin-preview-container {
+            width: 150px;
+            height: 200px;
+            background: linear-gradient(135deg, #2a5a2a, #3a7a3a);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .skin-preview-container img {
+            max-width: 100%;
+            max-height: 100%;
+            image-rendering: pixelated;
+        }
+
+        .skin-type-toggle {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .skin-type-toggle span {
+            font-size: 12px;
+            color: #888;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .toggle-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .toggle-buttons button {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #555;
+            background: #2d2d2d;
+            color: #aaa;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .toggle-buttons button.active {
+            background: #c0392b;
+            border-color: #c0392b;
+            color: white;
+        }
+
+        .apply-skin-btn {
+            width: 100%;
+            padding: 12px;
+            background: #c0392b;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: auto;
+        }
+
+        .apply-skin-btn:hover {
+            background: #e74c3c;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>TAKKORU CLIENT</h1>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="play">プレイ (Play)</button>
+        <button class="tab-btn" data-tab="settings">設定 (Optimize)</button>
+        <button class="tab-btn" data-tab="skins">スキン (Skins)</button>
+    </div>
+
+    <div class="container">
+
+        <!-- PLAY TAB -->
+        <div id="tab-play" class="tab-content active">
+
+            <div class="section-title">ACCOUNTS</div>
+            <div id="account-list">
+                <!-- Accounts injected here -->
+            </div>
+
+            <button id="add-account-btn">
+                <span>+</span> Microsoft アカウント
+            </button>
+            <div id="login-status" style="font-size: 12px; color: #888; text-align: center; margin-bottom: 10px;"></div>
+
+            <div style="height: 1px; background: #444; margin: 20px 0;"></div>
+
+            <div style="text-align: center; margin-bottom: 20px;">
+                <label for="mod-mode">Mod Mode:</label>
+                <select id="mod-mode">
+                    <option value="survival">Survival (Vanilla/PvP)</option>
+                    <option value="builder">Builder (Architecture)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="version-select">Version:</label>
+                <select id="version-select" style="text-align: center; font-size: 18px; font-weight: bold;">
+                    <option value="1.21.11">1.21.11 (Latest)</option>
+                    <option value="1.21.9">1.21.9</option>
+                    <option value="1.21.8">1.21.8</option>
+                    <option value="1.21.7">1.21.7</option>
+                    <option value="1.21.6">1.21.6</option>
+                    <option value="1.21.5">1.21.5</option>
+                    <option value="1.21.4">1.21.4</option>
+                    <option value="1.21.3">1.21.3</option>
+                    <option value="1.21.2">1.21.2</option>
+                    <option value="1.21.1">1.21.1</option>
+                    <option value="1.21">1.21</option>
+                    <option value="1.20.6">1.20.6</option>
+                    <option value="1.20.4">1.20.4</option>
+                    <option value="1.20.2">1.20.2</option>
+                    <option value="1.20.1">1.20.1 (Popular)</option>
+                </select>
+            </div>
+
+            <div id="status-display" style="text-align: center; color: #888; font-size: 14px; margin-bottom: 20px;">
+                Ready to launch.
+            </div>
+
+            <button id="launch-btn">起動 (LAUNCH)</button>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button id="open-mods-btn"
+                    style="flex: 1; padding: 10px; font-size: 12px; background: #333; color: white; border: 1px solid #555; border-radius: 5px; cursor: pointer;">MODフォルダを開く</button>
+            </div>
+
+            <div id="progress-wrapper">
+                <div
+                    style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; color: #aaa;">
+                    <span id="progress-text">Downloading...</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <progress id="launch-progress" value="0" max="100"></progress>
+            </div>
+
+            <div class="log-header">
+                <div class="section-title">LOGS (ログ)
+                    <button id="toggle-log-btn">ログ拡大 ⤢</button>
+                    <!-- <button is="toggle-log-btn" style="float: right;">Expand</button> -->
+                </div>
+            </div>
+            <div id="log-container">Welcome to Takkoru Client.</div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="tab-settings" class="tab-content">
+            <div class="section-title">基本設定 (Basic)</div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="use-system-root" checked>
+                <div>
+                    <label for="use-system-root" style="margin:0; font-weight:bold; cursor:pointer;">既存の .minecraft
+                        を使用</label>
+                    <div style="font-size: 11px; color: #888;">ダウンロードをスキップして高速起動します。</div>
+                </div>
+            </div>
+
+            <div class="section-title">パフォーマンス (Performance)</div>
+            <label>メモリ割り当て: <span id="memory-value" style="color:var(--primary-color)">2GB</span></label>
+            <input type="range" id="memory-slider" min="2" max="8" value="2" step="1"
+                style="width: 100%; accent-color: var(--primary-color);">
+
+            <div class="section-title">最強軽量化設定 (Ultra Optimization)</div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="use-fabric" checked>
+                <div>
+                    <label for="use-fabric" style="margin:0; font-weight:bold; cursor:pointer;">MODを使用 (Fabric)</label>
+                    <div style="font-size: 11px; color: #888;">OFFにするとバニラ(Vanilla)で起動します。</div>
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="install-mods" checked>
+                <div>
+                    <label for="install-mods" style="margin:0; font-weight:bold; cursor:pointer;">MODを自動導入 (Auto
+                        Install)</label>
+                    <div style="font-size: 11px; color: #888;">最適化MODを自動でダウンロードします。</div>
+                </div>
+            </div>
+
+
+        </div>
+
+        <!-- SKINS TAB (Feather Client Style) -->
+        <div id="tab-skins" class="tab-content">
+            <!-- Add Skin Input -->
+            <div class="skin-add-section">
+                <input type="text" id="skin-username-input" placeholder="追加するユーザー名またはスキンURLを入力">
+                <button id="add-skin-by-name-btn" class="skin-action-btn">取得</button>
+                <button id="add-skin-file-btn" class="skin-action-btn primary">ファイルを選択</button>
+                <input type="file" id="skin-file-input" accept="image/png" style="display: none;">
+            </div>
+
+            <!-- Main Content: Grid + Detail Panel -->
+            <div class="skin-main">
+                <!-- Skin Grid -->
+                <div class="skin-grid" id="skin-grid">
+                    <!-- Skin cards will be dynamically added here -->
+                    <div class="skin-card-empty">
+                        <div class="skin-empty-icon">+</div>
+                        <div>スキンを追加</div>
+                    </div>
+                </div>
+
+                <!-- Detail Panel -->
+                <div class="skin-detail-panel" id="skin-detail-panel">
+                    <div class="skin-detail-title">現在のスキン</div>
+                    <div class="skin-preview-container">
+                        <img id="skin-preview-img" src="" alt="Skin Preview">
+                    </div>
+                    <div class="skin-type-toggle">
+                        <span>スキンタイプ</span>
+                        <div class="toggle-buttons">
+                            <button id="skin-type-classic" class="active">クラシック</button>
+                            <button id="skin-type-slim">スリム</button>
+                        </div>
+                    </div>
+                    <button id="apply-skin-btn" class="apply-skin-btn">適用</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+
+</html>

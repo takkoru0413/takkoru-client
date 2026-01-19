@@ -1,0 +1,48 @@
+{
+  "name": "takkoru-client",
+  "version": "0.0.1",
+  "description": "Custom Minecraft Client for Takkoru",
+  "main": "main_v3.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "author": "Antigravity",
+  "license": "ISC",
+  "dependencies": {
+    "discord-rpc": "^4.0.1",
+    "minecraft-launcher-core": "^3.18.2",
+    "msmc": "^5.0.5"
+  },
+  "build": {
+    "appId": "com.takkoru.client",
+    "productName": "Takkoru Client",
+    "files": [
+      "main_v3.js",
+      "renderer.js",
+      "index.html",
+      "icon.png",
+      "node_modules/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Takkoru Client"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.4.0"
+  }
+}

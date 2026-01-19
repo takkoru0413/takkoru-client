@@ -1,0 +1,15 @@
+node_modules
+dist
+takkoru_data
+instances
+minecraft
+mods
+skins
+build_log.txt
+build_error_log.txt
+build_log_utf8.txt
+global_images
+.gemini
+.idea
+.vscode
+*.log
