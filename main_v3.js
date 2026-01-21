@@ -888,11 +888,11 @@ ipcMain.on('launch-game', async (event, args) => {
             { name: 'Ukulib', slug: 'ukulib', file: 'ukulib.jar' },
 
             // New User Requested Mods
-            { name: 'Attack Through Grass', slug: 'attack-through-grass', file: 'attack-through-grass.jar' },
-            { name: 'Simple Health Indicator', slug: 'simple-health-indicator', file: 'simple-health-indicator.jar' },
-            { name: 'Status Effect Bars', slug: 'status-effect-bars', file: 'status-effect-bars.jar' },
+            { name: 'Attack Through Grass', slug: 'attack-through-grass', file: 'attack-through-grass-fix.jar' },
+            { name: 'Simple Health Indicator', slug: 'simple-health-indicator', file: 'simple-health-indicator-fix.jar' },
+            { name: 'Status Effect Bars', slug: 'status-effect-bars', file: 'status-effect-bars-fix.jar' },
             // Replaced 'Reach Circles' (1.21+ only) with 'Reacharound' (1.20.1 compatible)
-            { name: 'Reacharound', slug: 'reacharound', file: 'reacharound.jar' }
+            { name: 'Reacharound', slug: 'reacharound', file: 'reacharound-fix.jar' }
         ];
 
         // Mod List Logic (Unified)
