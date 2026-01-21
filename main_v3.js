@@ -71,9 +71,8 @@ ipcMain.on('open-mods-folder', (event, version) => {
     // Open the valid isolated instance folder
     // Default to 1.20.1 if not provided, though renderer should provide it.
     const targetVer = version || '1.20.1';
-    // FIX: Use getDataPath() instead of __dirname (which is read-only in ASAR)
-    // AND match the path used in launch-game: path.join(getDataPath(), 'mods', version)
-    const modsPath = path.join(getDataPath(), 'mods', targetVer);
+    // FIX: Match the new launch logic: instances/<version>/mods
+    const modsPath = path.join(getDataPath(), 'instances', targetVer, 'mods');
 
     if (!fs.existsSync(modsPath)) {
         fs.mkdirSync(modsPath, { recursive: true });
@@ -739,9 +738,9 @@ ipcMain.on('launch-game', async (event, args) => {
     // ISOLATION STRATEGY: 
     // rootPath = Shared assets/libraries (System .minecraft or local ./minecraft)
     // gameDirectory = Isolated version folder (./instances/<version>) -> passed to 'overrides'
-    // CHANGED: Use SHARED directory for all versions to sync servers.dat / options.txt
-    // const instanceDir = path.join(getDataPath(), 'instances', version);
-    const instanceDir = path.join(getDataPath(), 'instances', 'main');
+    // CHANGED: Reverted to version-specific isolation to ensure mods load correctly.
+    const instanceDir = path.join(getDataPath(), 'instances', version);
+    // const instanceDir = path.join(getDataPath(), 'instances', 'main');
 
     if (!fs.existsSync(instanceDir)) {
         fs.mkdirSync(instanceDir, { recursive: true });
@@ -768,12 +767,10 @@ ipcMain.on('launch-game', async (event, args) => {
 
     console.log(`Using Isolated Instance Data: ${gameDirectory}`);
     event.reply('log', `インスタンス隔離 (Mod/Config): ${gameDirectory}`);
-    event.reply('log', '!!! UPDATE VERIFIED: 1.21.8 FIXES V5 (FINAL) LOADED !!!');
 
     // 2. Prepare Mod Directory
-    // SEPARATE MOD DIRECTORY PER VERSION
-    // While options/servers are shared in 'main', mods MUST be isolated to prevent crashes.
-    const modsDir = path.join(getDataPath(), 'mods', version);
+    // Mods MUST be in gameDirectory/mods for the loader to find them automatically.
+    const modsDir = path.join(gameDirectory, 'mods');
     if (!fs.existsSync(modsDir)) {
         fs.mkdirSync(modsDir, { recursive: true });
     }

@@ -1,6 +1,6 @@
 {
   "name": "takkoru-client",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Custom Minecraft Client for Takkoru",
   "main": "main_v3.js",
   "scripts": {
