@@ -71,7 +71,9 @@ ipcMain.on('open-mods-folder', (event, version) => {
     // Open the valid isolated instance folder
     // Default to 1.20.1 if not provided, though renderer should provide it.
     const targetVer = version || '1.20.1';
-    const modsPath = path.join(__dirname, 'instances', targetVer, 'mods');
+    // FIX: Use getDataPath() instead of __dirname (which is read-only in ASAR)
+    // AND match the path used in launch-game: path.join(getDataPath(), 'mods', version)
+    const modsPath = path.join(getDataPath(), 'mods', targetVer);
 
     if (!fs.existsSync(modsPath)) {
         fs.mkdirSync(modsPath, { recursive: true });
@@ -885,7 +887,8 @@ ipcMain.on('launch-game', async (event, args) => {
             { name: 'Attack Through Grass', slug: 'attack-through-grass', file: 'attack-through-grass.jar' },
             { name: 'Simple Health Indicator', slug: 'simple-health-indicator', file: 'simple-health-indicator.jar' },
             { name: 'Status Effect Bars', slug: 'status-effect-bars', file: 'status-effect-bars.jar' },
-            { name: 'Reach Circles', slug: 'reach-circles', file: 'reach-circles.jar' }
+            // Replaced 'Reach Circles' (1.21+ only) with 'Reacharound' (1.20.1 compatible)
+            { name: 'Reacharound', slug: 'reacharound', file: 'reacharound.jar' }
         ];
 
         // Mod List Logic (Unified)
