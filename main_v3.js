@@ -814,12 +814,19 @@ ipcMain.on('launch-game', async (event, args) => {
             let file = await fetchVersion(mcVer);
 
             // 2. Smart Fallback (Fuzzy Matching)
-            // If exact version (e.g. 1.21.4) fails, try Major (1.21)
             if (!file) {
-                const parts = mcVer.split('.');
-                if (parts.length === 3) { // Is 1.21.4 etc
-                    const majorVer = `${parts[0]}.${parts[1]}`; // 1.21
-                    file = await fetchVersion(majorVer);
+                // Try 1.21.4 (Stable) if on 1.21.x (e.g. 1.21.8)
+                if (mcVer.startsWith('1.21')) {
+                    file = await fetchVersion('1.21.4');
+                }
+
+                // If 1.21.4 failed or not applicable, try Major (1.21)
+                if (!file) {
+                    const parts = mcVer.split('.');
+                    if (parts.length === 3) { // Is 1.21.4 etc
+                        const majorVer = `${parts[0]}.${parts[1]}`; // 1.21
+                        file = await fetchVersion(majorVer);
+                    }
                 }
             }
 
